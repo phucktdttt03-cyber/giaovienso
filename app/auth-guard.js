@@ -1,14 +1,42 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+(async function () {
+  // Ẩn ngay toàn bộ nội dung để không bị lộ giao diện trong lúc kiểm tra
+  document.documentElement.style.visibility = 'hidden';
 
-const SUPABASE_URL = 'https://ocpqkismkbsdyxqldsvy.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ESvmOSU4gjPuYItxvYvoIw_zPrLvzKT';
+  const SUPABASE_URL = 'https://ocpqkismkbsdyxqldsvy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ESvmOSU4gjPuYItxvYvoIw_zPrLvzKT';
 
-const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const { data: { session } } = await sb.auth.getSession();
+  const goCheckout = () => {
+    window.location.replace('/checkout.html');
+  };
 
-if (!session?.user) {
-  location.replace('/checkout.html');
-} else {
-  const { data } = await sb.from('profiles').select('is_paid').eq('id', session.user.id).single();
-  if (!data?.is_paid) location.replace('/checkout.html');
-}
+  try {
+    if (!window.supabase) {
+      goCheckout();
+      return;
+    }
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+
+    if (sessErr || !session || !session.user) {
+      goCheckout();
+      return;
+    }
+
+    const { data: profile, error: profErr } = await sb
+      .from('profiles')
+      .select('is_paid')
+      .eq('id', session.user.id)
+      .single();
+
+    if (profErr || !profile || profile.is_paid !== true) {
+      goCheckout();
+      return;
+    }
+
+    // Đã đăng nhập và is_paid === true -> cho hiển thị trang
+    document.documentElement.style.visibility = 'visible';
+  } catch (e) {
+    goCheckout();
+  }
+})();
