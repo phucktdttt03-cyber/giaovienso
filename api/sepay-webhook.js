@@ -3,23 +3,28 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
-  // Xác thực API Key của SePay (hỗ trợ cả "Apikey hocvui60" hoặc "Bearer hocvui60")
-  const expectedKey = process.env.SEPAY_API_KEY;
-  const authHeader = req.headers.authorization || req.headers['x-api-key'] || '';
-  const token = String(authHeader).replace(/^(Apikey|Bearer)\s+/i, '').trim();
+  const expectedKey = (process.env.SEPAY_API_KEY || '').trim();
+  const authHeader = String(req.headers.authorization || req.headers['x-api-key'] || '');
+  const token = authHeader.replace(/^(Apikey|Bearer)\s+/i, '').trim();
 
   if (expectedKey && token !== expectedKey) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
   const supabaseUrl = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!supabaseUrl || !serviceKey) {
     return res.status(500).json({ ok: false, error: 'Missing Supabase env vars' });
   }
 
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    let body = req.body;
+    if (typeof body === 'string') {
+      body = body ? JSON.parse(body) : {};
+    } else if (!body || typeof body !== 'object') {
+      body = {};
+    }
+
     const content = String(body.content || body.description || '').toUpperCase();
     const amount = Number(body.transferAmount ?? body.amount ?? 0);
     const transferType = String(body.transferType || 'in').toLowerCase();
@@ -50,13 +55,18 @@ module.exports = async function handler(req, res) {
       }),
     });
 
-    const data = await supaRes.json().catch(() => null);
+    const rawText = await supaRes.text();
+    let parsed = null;
+    try { parsed = JSON.parse(rawText); } catch { parsed = rawText; }
+
     if (!supaRes.ok) {
-      return res.status(500).json({ ok: false, error: 'Supabase REST error', details: data });
+      console.error('Supabase REST error:', supaRes.status, parsed);
+      return res.status(500).json({ ok: false, error: 'Supabase REST error', status: supaRes.status });
     }
 
-    return res.status(200).json({ ok: true, updated: data });
+    return res.status(200).json({ ok: true, updated: parsed });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message || 'Server error' });
+    console.error('Webhook crash:', err);
+    return res.status(500).json({ ok: false, error: err && err.message ? err.message : 'Server error' });
   }
 };
