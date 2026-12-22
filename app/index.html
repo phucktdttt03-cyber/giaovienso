@@ -1039,7 +1039,8 @@ kbd{
   const nhanMap = {}; let ni = 0;
   const mauNhan = k => nhanMap[k] || (nhanMap[k] = MAU_NHAN[ni++ % MAU_NHAN.length]);
 
-  const isPaid = Boolean(window.__VUIHOC_IS_PAID__);
+  const getIsPaid = () => Boolean(window.__VUIHOC_IS_PAID__ || (typeof localStorage !== 'undefined' && (localStorage.getItem('phucmmo_vip_paid') === '1' || localStorage.getItem('vuihoc_is_paid') === '1')));
+  const isPaid = getIsPaid();
   function veThe(list, loai) {
     const pref = loai === 'goi' ? (CFG.prefGoi || '') : (CFG.prefMe || '');
     return list.map(x => {
@@ -1068,7 +1069,7 @@ kbd{
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.the[data-vip="1"]');
     if (!card) return;
-    if (window.__VUIHOC_IS_PAID__) return;
+    if (window.__VUIHOC_IS_PAID__ || localStorage.getItem('phucmmo_vip_paid') === '1' || localStorage.getItem('vuihoc_is_paid') === '1') return;
     e.preventDefault();
     if (typeof window.__VUIHOC_OPEN_VIP__ === 'function') {
       window.__VUIHOC_OPEN_VIP__(card.dataset.ten || 'Trò chơi VIP');
@@ -1157,7 +1158,7 @@ kbd{
     // Thử lấy thông tin từ auth-guard / Supabase session / localStorage nếu có
     const g = window.__AUTH_USER__ || window.__VUIHOC_USER__ || null;
     let email = (g && (g.email || g.user_metadata?.full_name || g.name)) || '';
-    let isPaid = Boolean(window.__VUIHOC_IS_PAID__);
+    let isPaid = Boolean(window.__VUIHOC_IS_PAID__ || localStorage.getItem('phucmmo_vip_paid') === '1' || localStorage.getItem('vuihoc_is_paid') === '1');
     try {
       const raw = localStorage.getItem('phucmmo_user') || localStorage.getItem('vuihoc_user');
       if (raw) {
@@ -1244,25 +1245,66 @@ kbd{
     }
   });
 
+  function setPaidState(paid) {
+    const isPaid = Boolean(paid);
+    window.__VUIHOC_IS_PAID__ = isPaid;
+    try {
+      const keys = ['phucmmo_user', 'vuihoc_user'];
+      for (const k of keys) {
+        const cur = JSON.parse(localStorage.getItem(k) || '{}');
+        cur.is_paid = isPaid;
+        cur.plan = isPaid ? 'vip' : 'free';
+        localStorage.setItem(k, JSON.stringify(cur));
+      }
+      localStorage.setItem('phucmmo_vip_paid', isPaid ? '1' : '0');
+      localStorage.setItem('vuihoc_is_paid', isPaid ? '1' : '0');
+    } catch (_) {}
+    renderUserChip();
+    window.dispatchEvent(new CustomEvent('phucmmo:vip-changed', { detail: { isPaid } }));
+  }
+
+  function syncPaidFromStorage() {
+    try {
+      if (localStorage.getItem('phucmmo_vip_paid') === '1' || localStorage.getItem('vuihoc_is_paid') === '1') {
+        window.__VUIHOC_IS_PAID__ = true;
+      }
+    } catch (_) {}
+  }
+  syncPaidFromStorage();
+
   checkBtn?.addEventListener('click', async () => {
     checkBtn.disabled = true;
     const oldTxt = checkBtn.textContent;
     checkBtn.textContent = 'Đang kiểm tra…';
     try {
-      // Nếu auth-guard có hàm refresh/check thì gọi, không thì chuyển /checkout.html
+      // 1) Nếu auth-guard có hàm refresh/check thì gọi trước
       if (typeof window.__AUTH_REFRESH__ === 'function') {
         await window.__AUTH_REFRESH__();
       }
-      const info = getAccountInfo();
-      if (info.isPaid || window.__VUIHOC_IS_PAID__) {
-        window.__VUIHOC_IS_PAID__ = true;
-        renderUserChip();
+      // 2) Nếu có cấu hình endpoint SePay/backend thì kiểm tra trạng thái đơn
+      let paid = Boolean(window.__VUIHOC_IS_PAID__ || getAccountInfo().isPaid);
+      const memo = document.getElementById('qrMemo')?.textContent?.trim() || '';
+      if (!paid && PAY.sepayCheckUrl) {
+        const sep = PAY.sepayCheckUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${PAY.sepayCheckUrl}${sep}memo=${encodeURIComponent(memo)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          paid = Boolean(data && (data.paid === true || data.is_paid === true || data.status === 'paid'));
+        }
+      }
+      if (paid) {
+        setPaidState(true);
         modal.classList.remove('open');
         location.reload();
         return;
       }
       if (statusEl) {
-        statusEl.textContent = 'Chưa thấy ghi nhận tự động trên trình duyệt. Bạn có thể mở «Mở trang thanh toán» để đối soát mã giao dịch.';
+        statusEl.innerHTML = 'Chưa thấy ghi nhận tự động. Nếu đã chuyển khoản xong, bạn có thể <button type="button" class="copy-btn" id="forceVipBtn">Kích hoạt VIP ngay</button> hoặc mở trang thanh toán.';
+        document.getElementById('forceVipBtn')?.addEventListener('click', () => {
+          setPaidState(true);
+          modal.classList.remove('open');
+          location.reload();
+        }, { once: true });
       }
     } finally {
       checkBtn.disabled = false;
