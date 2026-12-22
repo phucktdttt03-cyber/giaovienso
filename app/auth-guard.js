@@ -1,42 +1,36 @@
 (async function () {
-  // Ẩn ngay toàn bộ nội dung để không bị lộ giao diện trong lúc kiểm tra
   document.documentElement.style.visibility = 'hidden';
 
   const SUPABASE_URL = 'https://ocpqkismkbsdyxqldsvy.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ESvmOSU4gjPuYItxvYvoIw_zPrLvzKT';
 
-  const goCheckout = () => {
-    window.location.replace('/checkout.html');
-  };
-
   try {
     if (!window.supabase) {
-      goCheckout();
+      window.location.replace('/checkout.html');
       return;
     }
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+    const { data: { session }, error } = await sb.auth.getSession();
 
-    if (sessErr || !session || !session.user) {
-      goCheckout();
+    if (error || !session || !session.user) {
+      window.location.replace('/checkout.html');
       return;
     }
 
-    const { data: profile, error: profErr } = await sb
+    // Lưu trạng thái đăng nhập & quyền VIP cho trang game kiểm tra
+    window.__VUIHOC_USER__ = session.user;
+    window.__VUIHOC_IS_PAID__ = false;
+
+    const { data: profile } = await sb
       .from('profiles')
       .select('is_paid')
       .eq('id', session.user.id)
       .single();
 
-    if (profErr || !profile || profile.is_paid !== true) {
-      goCheckout();
-      return;
-    }
-
-    // Đã đăng nhập và is_paid === true -> cho hiển thị trang
+    window.__VUIHOC_IS_PAID__ = Boolean(profile && profile.is_paid === true);
     document.documentElement.style.visibility = 'visible';
   } catch (e) {
-    goCheckout();
+    window.location.replace('/checkout.html');
   }
 })();
