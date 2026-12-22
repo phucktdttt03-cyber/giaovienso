@@ -218,6 +218,37 @@ kbd{
 .vip-box p{font-size:14.5px;color:var(--phu);margin-bottom:18px;line-height:1.5;}
 .vip-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
 
+
+.user-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  font-weight:900;font-size:13.5px;color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.45);
+  background:rgba(15,23,42,.35);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.18);
+  transition:transform .12s,background .15s;
+}
+.user-chip:hover{transform:translateY(-1px);background:rgba(15,23,42,.52);}
+.user-chip .vip-tag{
+  padding:2px 7px;border-radius:999px;font-size:11px;font-weight:900;
+  background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;
+}
+.user-chip .free-tag{
+  padding:2px 7px;border-radius:999px;font-size:11px;font-weight:900;
+  background:rgba(255,255,255,.22);color:#fff;
+}
+.qr-grid{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start;text-align:left;margin-top:12px;}
+.qr-box{
+  background:#F8FAFC;border:2px solid #E2E8F0;border-radius:18px;padding:12px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.qr-box img{width:190px;height:190px;object-fit:contain;border-radius:12px;background:#fff;padding:6px;border:1px solid #E2E8F0;}
+.qr-info{display:flex;flex-direction:column;gap:8px;font-size:13.8px;color:var(--phu);}
+.qr-row{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:12px;background:#F3F6FF;border:1px solid #E0E7FF;}
+.qr-row b{color:var(--chu);}
+.copy-btn{
+  border:0;background:#4338CA;color:#fff;font-weight:800;font-size:12px;padding:4px 9px;border-radius:8px;cursor:pointer;
+}
+.qr-note{font-size:12.5px;color:#64748B;line-height:1.45;}
+@media (max-width:640px){.qr-grid{grid-template-columns:1fr}.qr-box img{width:170px;height:170px}}
+
 </style></head><body>
 
 <header>
@@ -232,6 +263,11 @@ kbd{
       <span>🌐 PHUCMMO</span>
       <span>📋 Nhập danh sách 1 lần</span>
       <span>🖥️ Chiếu tivi / máy chiếu cực rõ</span>
+      <button type="button" class="user-chip" id="userChip" title="Thông tin tài khoản">
+        <span>👤</span>
+        <span id="userName">Tài khoản</span>
+        <span id="userPlan" class="free-tag">FREE</span>
+      </button>
     </div>
   </div>
 </header>
@@ -1060,30 +1096,184 @@ kbd{
 </script>
 
 <div id="vipModal" role="dialog" aria-modal="true" aria-labelledby="vipTitle">
-  <div class="vip-box">
-    <div style="font-size:40px;margin-bottom:6px">👑</div>
-    <h3 id="vipTitle">Trò chơi thuộc gói VIP</h3>
-    <p id="vipDesc">Tài khoản miễn phí đang mở 3 trò Gọi tên đầu tiên. Nâng cấp 60.000đ để mở khóa toàn bộ 45 trò chơi.</p>
-    <div class="vip-actions">
+  <div class="vip-box" style="max-width:560px">
+    <div style="font-size:36px;margin-bottom:4px">👑</div>
+    <h3 id="vipTitle">Nạp VIP — Quét mã chuyển khoản</h3>
+    <p id="vipDesc">Quét mã QR bên dưới để nâng cấp <b>60.000đ</b> mở khóa toàn bộ 45 trò chơi.</p>
+
+    <div class="qr-grid">
+      <div class="qr-box">
+        <img id="qrImg" alt="Mã QR nạp VIP">
+        <small style="font-weight:800;color:#0F172A">VietQR · 60.000đ</small>
+      </div>
+      <div class="qr-info">
+        <div class="qr-row"><span>Ngân hàng</span><b id="qrBank">MBBank</b></div>
+        <div class="qr-row">
+          <span>Số tài khoản</span>
+          <span><b id="qrAcc">31999999999995</b> <button type="button" class="copy-btn" data-copy="qrAcc">Copy</button></span>
+        </div>
+        <div class="qr-row"><span>Chủ TK</span><b id="qrHolder">NGUYEN VAN PHUC</b></div>
+        <div class="qr-row">
+          <span>Nội dung CK</span>
+          <span><b id="qrMemo">VIP PHUCMMO</b> <button type="button" class="copy-btn" data-copy="qrMemo">Copy</button></span>
+        </div>
+        <div class="qr-note" id="qrStatus">
+          Sau khi chuyển khoản, hệ thống tự kích hoạt (hoặc bấm <b>Tôi đã chuyển khoản</b> để kiểm tra / mở trang thanh toán chi tiết).
+        </div>
+      </div>
+    </div>
+
+    <div class="vip-actions" style="margin-top:18px">
       <button type="button" class="nut phu" id="vipClose">Để sau</button>
-      <a class="nut chinh" href="/checkout.html">Mở khóa VIP (60.000đ)</a>
+      <button type="button" class="nut xanh" id="qrCheckBtn">✓ Tôi đã chuyển khoản</button>
+      <a class="nut chinh" id="qrCheckoutLink" href="/checkout.html">Mở trang thanh toán</a>
     </div>
   </div>
 </div>
+
 <script>
 (() => {
   const modal = document.getElementById('vipModal');
   const desc = document.getElementById('vipDesc');
   const closeBtn = document.getElementById('vipClose');
-  window.__VUIHOC_OPEN_VIP__ = (gameName) => {
-    if (desc && gameName) {
-      desc.textContent = `«${gameName}» thuộc gói VIP. Nâng cấp tài khoản 60.000đ để mở khóa toàn bộ 45 trò chơi (3 trò Gọi tên đầu tiên miễn phí).`;
+  const checkBtn = document.getElementById('qrCheckBtn');
+  const statusEl = document.getElementById('qrStatus');
+  const qrImg = document.getElementById('qrImg');
+  const userNameEl = document.getElementById('userName');
+  const userPlanEl = document.getElementById('userPlan');
+  const userChip = document.getElementById('userChip');
+
+  // Cấu hình VietQR / ngân hàng (có thể ghi đè qua window.__PHUCMMO_PAY_CFG__)
+  const PAY = Object.assign({
+    bankId: 'MB',
+    bankName: 'MBBank',
+    accountNo: '31999999999995',
+    accountName: 'NGUYEN VAN PHUC',
+    amount: 60000,
+    prefix: 'VIP'
+  }, window.__PHUCMMO_PAY_CFG__ || {});
+
+  function getAccountInfo() {
+    // Thử lấy thông tin từ auth-guard / Supabase session / localStorage nếu có
+    const g = window.__AUTH_USER__ || window.__VUIHOC_USER__ || null;
+    let email = (g && (g.email || g.user_metadata?.full_name || g.name)) || '';
+    let isPaid = Boolean(window.__VUIHOC_IS_PAID__);
+    try {
+      const raw = localStorage.getItem('phucmmo_user') || localStorage.getItem('vuihoc_user');
+      if (raw) {
+        const u = JSON.parse(raw);
+        if (!email) email = u.email || u.name || u.displayName || '';
+        if (u.is_paid === true || u.plan === 'vip') isPaid = true;
+      }
+      if (!email) {
+        const sbKey = Object.keys(localStorage).find(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+        if (sbKey) {
+          const s = JSON.parse(localStorage.getItem(sbKey) || '{}');
+          email = s?.user?.email || s?.session?.user?.email || '';
+          if (s?.user?.user_metadata?.is_paid === true) isPaid = true;
+        }
+      }
+    } catch (_) {}
+    const shortName = email ? (email.includes('@') ? email.split('@')[0] : email) : 'Khách';
+    const memoCode = (PAY.prefix + ' ' + shortName.replace(/[^a-zA-Z0-9._-]/g, '').toUpperCase()).slice(0, 32);
+    return { email: email || 'Chưa đăng nhập', shortName, isPaid, memoCode };
+  }
+
+  function renderUserChip() {
+    const info = getAccountInfo();
+    if (userNameEl) userNameEl.textContent = info.shortName;
+    if (userPlanEl) {
+      if (info.isPaid) {
+        userPlanEl.textContent = 'VIP';
+        userPlanEl.className = 'vip-tag';
+      } else {
+        userPlanEl.textContent = 'FREE';
+        userPlanEl.className = 'free-tag';
+      }
     }
+    if (userChip) userChip.title = info.email + (info.isPaid ? ' · Gói VIP' : ' · Gói FREE');
+  }
+
+  function buildQrUrl(memo) {
+    const addInfo = encodeURIComponent(memo);
+    const accName = encodeURIComponent(PAY.accountName);
+    return `https://img.vietqr.io/image/${PAY.bankId}-${PAY.accountNo}-compact2.png?amount=${PAY.amount}&addInfo=${addInfo}&accountName=${accName}`;
+  }
+
+  window.__VUIHOC_OPEN_VIP__ = (gameName) => {
+    const info = getAccountInfo();
+    const memo = info.memoCode || 'VIP PHUCMMO';
+    if (desc) {
+      desc.innerHTML = gameName
+        ? `«<b>${gameName}</b>» thuộc gói VIP. Quét mã QR <b>60.000đ</b> cho tài khoản <b>${info.shortName}</b>.`
+        : `Quét mã QR <b>60.000đ</b> để nâng cấp tài khoản <b>${info.shortName}</b> lên VIP.`;
+    }
+    document.getElementById('qrBank').textContent = PAY.bankName;
+    document.getElementById('qrAcc').textContent = PAY.accountNo;
+    document.getElementById('qrHolder').textContent = PAY.accountName;
+    document.getElementById('qrMemo').textContent = memo;
+    if (qrImg) qrImg.src = buildQrUrl(memo);
+    if (statusEl) statusEl.textContent = 'Sau khi chuyển khoản, bấm «Tôi đã chuyển khoản» để kiểm tra trạng thái VIP.';
     modal.classList.add('open');
   };
+
+  // Nút copy số TK / nội dung CK
+  modal?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (btn) {
+      const target = document.getElementById(btn.dataset.copy);
+      if (target && navigator.clipboard) {
+        navigator.clipboard.writeText(target.textContent.trim()).catch(() => {});
+        const old = btn.textContent;
+        btn.textContent = 'Đã copy';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }
+      return;
+    }
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
   closeBtn?.addEventListener('click', () => modal.classList.remove('open'));
-  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+  userChip?.addEventListener('click', () => {
+    const info = getAccountInfo();
+    if (info.isPaid) {
+      if (statusEl) statusEl.textContent = `Tài khoản ${info.email} đang ở gói VIP.`;
+      window.__VUIHOC_OPEN_VIP__('');
+    } else {
+      window.__VUIHOC_OPEN_VIP__('Nâng cấp VIP');
+    }
+  });
+
+  checkBtn?.addEventListener('click', async () => {
+    checkBtn.disabled = true;
+    const oldTxt = checkBtn.textContent;
+    checkBtn.textContent = 'Đang kiểm tra…';
+    try {
+      // Nếu auth-guard có hàm refresh/check thì gọi, không thì chuyển /checkout.html
+      if (typeof window.__AUTH_REFRESH__ === 'function') {
+        await window.__AUTH_REFRESH__();
+      }
+      const info = getAccountInfo();
+      if (info.isPaid || window.__VUIHOC_IS_PAID__) {
+        window.__VUIHOC_IS_PAID__ = true;
+        renderUserChip();
+        modal.classList.remove('open');
+        location.reload();
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Chưa thấy ghi nhận tự động trên trình duyệt. Bạn có thể mở «Mở trang thanh toán» để đối soát mã giao dịch.';
+      }
+    } finally {
+      checkBtn.disabled = false;
+      checkBtn.textContent = oldTxt;
+    }
+  });
+
+  renderUserChip();
+  window.addEventListener('storage', renderUserChip);
 })();
 </script>
 </body></html>
+
 
