@@ -2,179 +2,169 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Đăng ký &amp; Thanh toán 60.000đ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản giáo viên – vuihoc.site</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body{font-family:system-ui,sans-serif;background:#f4f6ff;color:#1b1e52;display:grid;place-items:center;min-height:100vh;padding:20px;margin:0}
-    .box{width:100%;max-width:440px;background:#fff;border:2px solid #e4e8ff;border-radius:22px;padding:28px;box-shadow:0 8px 0 #e3e7ff}
-    h2{margin:0 0 16px;text-align:center}
-    input{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #d5dbff;border-radius:12px;margin-bottom:12px;font-size:15px}
-    button{width:100%;padding:13px;border:0;border-radius:12px;background:#4338ca;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:8px}
-    button:disabled{opacity:.6;cursor:not-allowed}
-    .qr{display:block;width:240px;height:240px;margin:14px auto;border-radius:14px;border:2px solid #e4e8ff;background:#fff}
-    .note{background:#f2f4ff;padding:12px;border-radius:12px;font-size:14px;line-height:1.6}
-    .hint{font-size:13px;color:#64748b;margin:-6px 0 12px}
-    .err{background:#fee2e2;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;display:none}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #F3F6FF;
+      color: #1B1E52;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 10px 0 #E3E7FF, 0 20px 44px rgba(67, 56, 202, 0.12);
+      border: 2px solid #E4E8FF;
+      text-align: center;
+    }
+    h1 { font-size: 24px; font-weight: 900; margin-bottom: 20px; }
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid #D5DBFF;
+      border-radius: 14px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+      color: #1B1E52;
+    }
+    input:focus { border-color: #6D28D9; }
+    .hint {
+      font-size: 13px;
+      color: #55598E;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      margin-bottom: 10px;
+      transition: transform .12s, filter .15s;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #8B5CF6, #6D28D9); }
+    .btn-secondary { background: linear-gradient(180deg, #4F46E5, #3730A3); }
+    .msg {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: none;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .msg.err { display: block; background: #FEE2E2; color: #991B1B; }
+    .msg.ok  { display: block; background: #DCFCE7; color: #166534; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Tài khoản giáo viên</h2>
-    <div id="errBox" class="err"></div>
+  <div class="card">
+    <h1>Tài khoản giáo viên</h1>
 
-    <div id="authBox">
-      <input id="phone" type="tel" inputmode="numeric" placeholder="Số điện thoại (VD: 0912345678)">
-      <input id="password" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)">
-      <div class="hint">Đăng ký xong sẽ hiện mã QR thanh toán ngay, không cần xác thực.</div>
-      <button id="btnSignup" style="background:#7c3aed">Đăng ký &amp; lấy mã QR 60k</button>
-      <button id="btnLogin">Đã có tài khoản? Đăng nhập</button>
-    </div>
+    <form id="authForm">
+      <input id="phone" type="tel" inputmode="numeric" placeholder="Số điện thoại (VD: 0912345678)" required>
+      <input id="password" type="password" minlength="6" placeholder="Mật khẩu (ít nhất 6 ký tự)" required>
+      <p class="hint">Đăng ký xong vào dùng thử miễn phí ngay 3 trò đầu, không cần xác thực.</p>
 
-    <div id="payBox" style="display:none">
-      <p id="userPhone" style="font-weight:700;margin:0 0 8px;text-align:center"></p>
-      <div class="note">
-        Ngân hàng: <b>MBBank</b><br>
-        Số TK: <b>31999999999995</b><br>
-        Chủ TK: <b>NGUYEN VAN PHUC</b><br>
-        Số tiền: <b>60.000đ</b><br>
-        Nội dung CK bắt buộc: <b id="payCode">...</b>
-      </div>
-      <img id="qrImg" class="qr" alt="Mã QR thanh toán 60.000đ">
-      <p id="statusText" style="text-align:center;font-weight:700;color:#b45309">Đang chờ xác nhận thanh toán...</p>
-      <button id="btnLogout" style="background:#64748b">Đăng xuất / Đổi số khác</button>
-    </div>
+      <button type="submit" class="btn btn-primary" id="btnRegister">Đăng ký tài khoản miễn phí</button>
+      <button type="button" class="btn btn-secondary" id="btnLogin">Đã có tài khoản? Đăng nhập</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
+  <script>
     const SUPABASE_URL = 'https://ocpqkismkbsdyxqldsvy.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ESvmOSU4gjPuYItxvYvoIw_zPrLvzKT';
+    const SUPABASE_KEY = 'sb_publishable_ESvmOSU4gjPuYItxvYvoIw_zPrLvzKT';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const BANK_BIN = '970422'; // MBBank
-    const BANK_ACC = '31999999999995';
-    const BANK_NAME = 'NGUYEN VAN PHUC';
-    const AMOUNT = 60000;
+    const phoneEl = document.getElementById('phone');
+    const passEl = document.getElementById('password');
+    const btnRegister = document.getElementById('btnRegister');
+    const btnLogin = document.getElementById('btnLogin');
+    const msg = document.getElementById('msg');
 
-    const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    let pollTimer = null;
-
-    const $ = id => document.getElementById(id);
-
-    function showErr(msg) {
-      const el = $('errBox');
-      if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
-      el.style.display = 'block';
-      el.textContent = msg;
+    function showMsg(text, isError) {
+      msg.textContent = text;
+      msg.className = 'msg ' + (isError ? 'err' : 'ok');
     }
 
-    function toFakeEmail(rawPhone) {
-      const digits = rawPhone.replace(/\D/g, '');
-      if (digits.length < 9 || digits.length > 11) {
-        showErr('Vui lòng nhập đúng số điện thoại (9–11 số).');
-        return null;
-      }
+    function phoneToEmail(raw) {
+      const digits = String(raw || '').replace(/\D+/g, '');
       return `${digits}@vuihoc.site`;
     }
 
-    function validateInputs() {
-      showErr('');
-      const email = toFakeEmail($('phone').value);
-      const password = $('password').value.trim();
-      if (!email) return null;
-      if (password.length < 6) {
-        showErr('Mật khẩu cần ít nhất 6 ký tự.');
-        return null;
-      }
-      return { email, password };
-    }
-
-    $('btnSignup').onclick = async () => {
-      const creds = validateInputs();
-      if (!creds) return;
-      $('btnSignup').disabled = true;
-
-      const { data, error } = await sb.auth.signUp(creds);
-      $('btnSignup').disabled = false;
-
-      if (error) {
-        if (error.message.toLowerCase().includes('already registered')) {
-          return showErr('Số điện thoại này đã đăng ký rồi, bạn bấm "Đã có tài khoản? Đăng nhập" nhé.');
-        }
-        return showErr('Lỗi đăng ký: ' + error.message);
-      }
-
-      if (!data.session) {
-        const loginRes = await sb.auth.signInWithPassword(creds);
-        if (loginRes.error) {
-          return showErr('Không tự đăng nhập được: ' + loginRes.error.message);
-        }
-      }
-      await init();
-    };
-
-    $('btnLogin').onclick = async () => {
-      const creds = validateInputs();
-      if (!creds) return;
-      $('btnLogin').disabled = true;
-
-      const { error } = await sb.auth.signInWithPassword(creds);
-      $('btnLogin').disabled = false;
-
-      if (error) return showErr('Lỗi đăng nhập: ' + error.message);
-      await init();
-    };
-
-    $('btnLogout').onclick = async () => {
-      clearInterval(pollTimer);
-      await sb.auth.signOut();
-      location.reload();
-    };
-
-    async function checkProfile(user) {
-      const { data, error } = await sb
-        .from('profiles')
-        .select('payment_code,is_paid')
-        .eq('id', user.id)
-        .single();
-
-      if (error) {
-        showErr('Không đọc được mã thanh toán từ Supabase: ' + error.message);
-        return;
-      }
-      if (!data) {
-        showErr('Không tìm thấy hồ sơ tài khoản trong bảng profiles.');
-        return;
-      }
-      if (data.is_paid) {
-        clearInterval(pollTimer);
-        location.href = '/app/index.html';
-        return;
-      }
-
-      showErr('');
-      $('authBox').style.display = 'none';
-      $('payBox').style.display = 'block';
-      $('userPhone').textContent = 'SĐT: ' + user.email.replace('@vuihoc.site', '');
-      $('payCode').textContent = data.payment_code;
-
-      const addInfo = encodeURIComponent(data.payment_code);
-      const accName = encodeURIComponent(BANK_NAME);
-      const qrUrl = `https://img.vietqr.io/image/${BANK_BIN}-${BANK_ACC}-compact2.png?amount=${AMOUNT}&addInfo=${addInfo}&accountName=${accName}`;
-      if ($('qrImg').src !== qrUrl) {
-        $('qrImg').src = qrUrl;
-      }
-    }
-
-    async function init() {
+    (async () => {
       const { data: { session } } = await sb.auth.getSession();
-      if (!session?.user) return;
-      await checkProfile(session.user);
-      clearInterval(pollTimer);
-      pollTimer = setInterval(() => checkProfile(session.user), 3000);
+      if (session && session.user) {
+        window.location.replace('/app/index.html');
+      }
+    })();
+
+    async function handleAuth(mode) {
+      const digits = phoneEl.value.replace(/\D+/g, '');
+      const password = passEl.value;
+
+      if (digits.length < 9) {
+        showMsg('Số điện thoại chưa hợp lệ.', true);
+        return;
+      }
+      if (password.length < 6) {
+        showMsg('Mật khẩu cần ít nhất 6 ký tự.', true);
+        return;
+      }
+
+      const email = phoneToEmail(digits);
+      btnRegister.disabled = true;
+      btnLogin.disabled = true;
+      showMsg('Đang xử lý...', false);
+
+      try {
+        if (mode === 'register') {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) {
+            const { error: loginErr } = await sb.auth.signInWithPassword({ email, password });
+            if (loginErr) throw loginErr;
+          }
+          showMsg('Đăng ký thành công, đang mở lớp học...', false);
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showMsg('Đăng nhập thành công, đang mở lớp học...', false);
+        }
+        window.location.replace('/app/index.html');
+      } catch (err) {
+        showMsg(err.message || 'Không thể xử lý tài khoản, vui lòng thử lại.', true);
+      } finally {
+        btnRegister.disabled = false;
+        btnLogin.disabled = false;
+      }
     }
 
-    init();
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleAuth('register');
+    });
+
+    btnLogin.addEventListener('click', () => handleAuth('login'));
   </script>
 </body>
 </html>

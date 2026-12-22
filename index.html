@@ -2,75 +2,208 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Bộ 45 Trò Chơi Lớp Học – Gọi Tên & Mê Cung Trận</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vuihoc.site – 45 Trò Chơi Lớp Học</title>
+  <meta name="description" content="25 trò Gọi tên lên bảng & 20 bản đồ Mê cung trận chiếu TV cực mượt. Đăng ký miễn phí để trải nghiệm.">
   <style>
-    :root{--bg:#f4f6ff;--ink:#1b1e52;--sub:#55598e;--brand:#4338ca;--pink:#ec4899;--gold:#ffc93c}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-    .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-    header{background:linear-gradient(120deg,#3730a3,#7c3aed 55%,var(--pink));color:#fff;padding:64px 0 84px}
-    nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px;gap:12px;flex-wrap:wrap}
-    .brand{font-weight:900;font-size:20px}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:14px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
-    .btn-gold{background:linear-gradient(180deg,#ffe27a,var(--gold));color:#3b1700;box-shadow:0 4px 0 #b45309}
-    .btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
-    .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.12;font-weight:900;max-width:780px}
-    .hero p{margin-top:16px;font-size:18px;opacity:.95;max-width:680px}
-    .hero-cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
-    section{padding:56px 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
-    .card{background:#fff;border:2px solid #e4e8ff;border-radius:20px;padding:22px;box-shadow:0 6px 0 #e3e7ff}
-    .price-box{background:#fff;border:3px solid var(--brand);border-radius:24px;padding:32px;max-width:520px;margin:0 auto;text-align:center}
-    .price{font-size:44px;font-weight:900;color:var(--brand);margin:10px 0}
-    ul{text-align:left;margin:18px auto 24px;max-width:380px;padding-left:20px;color:var(--sub);font-weight:600}
+    :root {
+      --chu: #1B1E52;
+      --phu: #55598E;
+      --cham: #4338CA;
+      --nen: #F5F7FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: var(--nen);
+      color: var(--chu);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero + Topbar */
+    .hero {
+      background: linear-gradient(125deg, #3730A3 0%, #6D28D9 55%, #7C3AED 100%);
+      color: #fff;
+      padding-bottom: 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 36px;
+      gap: 12px;
+    }
+    .brand {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn-sm { padding: 9px 16px; font-size: 14px; border-radius: 10px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #FFE27A, #FFC93C 60%, #FF9F1C);
+      color: #3B1700;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4.4vw, 50px);
+      font-weight: 900;
+      line-height: 1.12;
+      max-width: 780px;
+      margin-bottom: 14px;
+    }
+    .hero p.sub {
+      max-width: 700px;
+      font-size: 16.5px;
+      opacity: 0.94;
+      margin-bottom: 24px;
+    }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Cards */
+    .cards-wrap { margin-top: -34px; padding-bottom: 48px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      border: 2px solid #E4E8FF;
+      box-shadow: 0 6px 0 #E3E7FF;
+    }
+    .card h3 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+    .card p { font-size: 14.5px; color: var(--phu); }
+
+    /* Video demo */
+    .section { padding: 12px 0 56px; }
+    .section h2 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+    .section p.desc { color: var(--phu); margin-bottom: 18px; }
+    .video-box {
+      background: #0F172A;
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(27, 30, 82, 0.16);
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1E293B;
+    }
+    .video-frame iframe, .video-frame video {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+
+    /* VIP notice at bottom */
+    .vip-note {
+      background: #fff;
+      border: 2px solid #D5DBFF;
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .vip-note b { display: block; font-size: 21px; font-weight: 900; margin-bottom: 4px; }
+    .vip-note span { color: var(--phu); font-size: 14.5px; }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .topbar { padding-bottom: 24px; }
+    }
   </style>
 </head>
 <body>
-  <header>
+  <section class="hero">
     <div class="wrap">
-      <nav>
-        <div class="brand">🎮 45 Trò Chơi Lớp Học</div>
-        <div style="display:flex;gap:10px">
-          <a class="btn btn-ghost" href="/checkout.html">Đăng nhập</a>
-          <a class="btn btn-gold" href="#gia">Mua 60.000đ</a>
+      <header class="topbar">
+        <a class="brand" href="#">🎮 45 Trò Chơi Lớp Học</a>
+        <div class="nav-actions">
+          <a class="btn btn-ghost btn-sm" href="/checkout.html">Đăng nhập</a>
+          <a class="btn btn-gold btn-sm" href="/checkout.html">Đăng ký miễn phí</a>
         </div>
-      </nav>
-      <div class="hero">
-        <h1>Gọi tên lên bảng &amp; Mê cung trận chiếu TV cực mượt</h1>
-        <p>25 trò gọi tên không trùng (Đua vịt, Bom hẹn giờ, Jackpot, Phi tiêu...) + 20 bản đồ mê cung trận A/B/C/D. Nhập danh sách lớp 1 lần dùng chung.</p>
-        <div class="hero-cta">
-          <a class="btn btn-gold" href="/checkout.html">⚡ Đăng ký &amp; Mở khóa ngay</a>
-          <a class="btn btn-ghost" href="#tinh-nang">Xem tính năng</a>
-        </div>
-      </div>
-    </div>
-  </header>
+      </header>
 
-  <section id="tinh-nang">
-    <div class="wrap">
-      <div class="grid">
-        <div class="card"><h3>🎯 25 trò Gọi tên</h3><p>Gọi 1–5 bạn công bằng, hẹn giờ 3/6/10/15s, có đồng hồ tính giờ trả lời.</p></div>
-        <div class="card"><h3>🧩 20 bản đồ Mê cung</h3><p>Chơi 1 người hoặc 2 đội đối đầu, dán đề từ Word/Excel cực nhanh.</p></div>
-        <div class="card"><h3>📋 Dùng chung 1 DS lớp</h3><p>Lưu sẵn trên trình duyệt, chuyển qua lại giữa 45 trò không cần nhập lại.</p></div>
+      <h1>Gọi tên lên bảng &amp; Mê cung trận chiếu TV cực mượt</h1>
+      <p class="sub">
+        25 trò gọi tên không trùng (Đua vịt, Bom hẹn giờ, Jackpot, Phi tiêu…) + 20 bản đồ mê cung trận A/B/C/D.
+        Nhập danh sách lớp 1 lần dùng chung.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="/checkout.html">⚡ Đăng ký &amp; dùng thử miễn phí</a>
+        <a class="btn btn-ghost" href="#demo">Xem video demo</a>
       </div>
     </div>
   </section>
 
-  <section id="gia">
-    <div class="wrap">
-      <div class="price-box">
-        <small style="font-weight:800;color:var(--pink)">MỞ KHÓA TRỌN ĐỜI TÀI KHOẢN</small>
-        <div class="price">60.000đ</div>
-        <p style="color:var(--sub)">Thanh toán 1 lần qua mã QR ngân hàng, tự động kích hoạt sau vài giây.</p>
-        <ul>
-          <li>Đủ 25 trò Gọi tên lên bảng</li>
-          <li>Đủ 20 bản đồ Mê cung trận + bản tổng hợp</li>
-          <li>Hỗ trợ dán câu hỏi .docx / .xlsx</li>
-        </ul>
-        <a class="btn btn-gold" style="width:100%;justify-content:center" href="/checkout.html">Tạo tài khoản &amp; Quét QR 60k</a>
+  <main class="wrap">
+    <section class="cards-wrap grid-3">
+      <div class="card">
+        <h3>🎯 25 trò Gọi tên</h3>
+        <p>Gọi 1–5 bạn công bằng, hẹn giờ 3/6/10/15s, có đồng hồ tính giờ trả lời.</p>
       </div>
-    </div>
-  </section>
+      <div class="card">
+        <h3>🧩 20 bản đồ Mê cung</h3>
+        <p>Chơi 1 người hoặc 2 đội đối đầu, dán đề từ Word/Excel cực nhanh.</p>
+      </div>
+      <div class="card">
+        <h3>📋 Dùng chung 1 DS lớp</h3>
+        <p>Lưu sẵn trên trình duyệt, chuyển qua lại giữa 45 trò không cần nhập lại.</p>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <h2>Video demo trên lớp</h2>
+      <p class="desc">Xem trước cách vận hành và chiếu màn hình trước khi tạo tài khoản.</p>
+      <div class="video-box">
+        <div class="video-frame">
+          <iframe
+            src="https://www.youtube.com/embed/MA_VIDEO_YOUTUBE?rel=0"
+            title="Video demo vuihoc.site"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="vip-note">
+        <div>
+          <b>Trải nghiệm miễn phí 3 trò đầu, mở khóa trọn bộ khi cần</b>
+          <span>Sau khi đăng nhập, bạn dùng ngay 3 trò miễn phí; các trò VIP có thể nâng cấp sau trong tài khoản.</span>
+        </div>
+        <a class="btn btn-gold" href="/checkout.html">Tạo tài khoản miễn phí →</a>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
